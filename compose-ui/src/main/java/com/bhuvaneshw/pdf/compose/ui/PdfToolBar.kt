@@ -31,8 +31,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -51,6 +52,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -91,6 +93,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A composable function that provides a toolbar for the PDF viewer that provides various controls
@@ -828,10 +831,12 @@ private fun PdfToolBarScope.PopupSlider(
                 Text(text = text)
 
                 Slider(
-                    value = value.toFloat(),
+                    state = rememberSliderState(
+                        value = value.toFloat(),
+                        steps = steps,
+                        trackRange = range
+                    ),
                     onValueChange = { onValueChange(it.roundToInt()) },
-                    steps = steps,
-                    valueRange = range,
                 )
             }
         }
@@ -918,6 +923,11 @@ private fun ColorItem(
 private fun PdfToolBarScope.FindBar(contentColor: Color, modifier: Modifier) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val findTextState = rememberTextFieldState(toolBarState.findInputText)
+
+    LaunchedEffect(findTextState.text) {
+        toolBarState.findInputText = findTextState.text.toString()
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -928,27 +938,26 @@ private fun PdfToolBarScope.FindBar(contentColor: Color, modifier: Modifier) {
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         BasicTextField(
-            value = toolBarState.findInputText,
-            onValueChange = { toolBarState.findInputText = it },
+            state = findTextState,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
+            onKeyboardAction = {
                 if (toolBarState.findInputText.isNotEmpty()) {
                     pdfState.pdfViewer?.findController?.startFind(toolBarState.findInputText)
                     keyboard?.hide()
                 }
-            }),
-            singleLine = true,
+            },
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = TextStyle(fontSize = 16.sp, color = contentColor),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
                 .weight(1f),
-            decorationBox = { textField ->
+            decorator = { textField ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                     textField()
                     this@Row.AnimatedVisibility(
-                        visible = toolBarState.findInputText.isEmpty(),
+                        visible = findTextState.text.isEmpty(),
                         enter = slideIn { IntOffset(0, -it.height) } + fadeIn(),
                         exit = slideOut { IntOffset(0, -it.height) } + fadeOut(),
                     ) {
@@ -1001,7 +1010,7 @@ private fun PdfToolBarScope.FindBar(contentColor: Color, modifier: Modifier) {
 
     LaunchedEffect(focusRequester) {
         focusRequester.requestFocus()
-        delay(100)
+        delay(100.milliseconds)
         keyboard?.show()
     }
 }
@@ -1057,10 +1066,10 @@ private fun ZoomDialog(pdfState: PdfState, onDismiss: () -> Unit) {
 
 @Composable
 private fun GoToPageDialog(pdfState: PdfState, onDismiss: () -> Unit) {
-    var pageNumber by remember { mutableStateOf("") }
+    val pageNumber = rememberTextFieldState("")
 
     val select: () -> Unit = {
-        pageNumber.toIntOrNull()?.let { pdfState.pdfViewer?.goToPage(it) }
+        pageNumber.text.toString().toIntOrNull()?.let { pdfState.pdfViewer?.goToPage(it) }
         onDismiss()
     }
 
@@ -1077,14 +1086,13 @@ private fun GoToPageDialog(pdfState: PdfState, onDismiss: () -> Unit) {
         dismissButton = { TextButton(onClick = onDismiss) { Text(text = "Cancel") } },
         text = {
             BasicTextField(
-                value = pageNumber,
-                onValueChange = { pageNumber = it },
+                state = pageNumber,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Go
                 ),
-                keyboardActions = KeyboardActions(onGo = { select() }),
-                singleLine = true,
+                onKeyboardAction = { select() },
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onBackground
@@ -1093,11 +1101,11 @@ private fun GoToPageDialog(pdfState: PdfState, onDismiss: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 6.dp),
-                decorationBox = { textField ->
+                decorator = { textField ->
                     Box(Modifier.fillMaxWidth()) {
                         textField()
                         AnimatedVisibility(
-                            visible = pageNumber.isEmpty(),
+                            visible = pageNumber.text.isEmpty(),
                             enter = slideIn { IntOffset(0, -it.height) } + fadeIn(),
                             exit = slideOut { IntOffset(0, -it.height) } + fadeOut(),
                         ) {

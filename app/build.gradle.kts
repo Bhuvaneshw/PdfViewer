@@ -9,12 +9,16 @@ plugins {
 
 extensions.configure<ApplicationExtension> {
     namespace = "com.bhuvaneshw.pdfviewerdemo"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.bhuvaneshw.pdfviewerdemo"
-        minSdk = 23
-        targetSdk = 36
+        minSdk = 24
+        targetSdk = 37
         versionCode = 112
         versionName = "1.1.2"
 
@@ -65,6 +69,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.compose.material.icons.core)
 
     implementation(libs.about.libraries.core)
     implementation(libs.about.libraries.compose.core)

@@ -74,7 +74,6 @@ import androidx.core.net.toUri
 import com.bhuvaneshw.pdf.PdfEditor
 import com.bhuvaneshw.pdf.PdfListener
 import com.bhuvaneshw.pdf.PdfUnstableApi
-import com.bhuvaneshw.pdf.PdfUnstablePrintApi
 import com.bhuvaneshw.pdf.PdfViewer
 import com.bhuvaneshw.pdf.addListener
 import com.bhuvaneshw.pdf.callIfScrollSpeedLimitIsEnabled
@@ -122,7 +121,7 @@ class ComposePdfViewerActivity : ComponentActivity() {
         pdfSettingsManager = sharedPdfSettingsManager("PdfSettings", MODE_PRIVATE)
             .also { it.includeAll() }
 
-        val (filePath, fileName) = getDataFromIntent() ?: run {
+        val [filePath, fileName] = getDataFromIntent() ?: run {
             toast("No source available!")
             finish()
             return
@@ -232,7 +231,7 @@ class ComposePdfViewerActivity : ComponentActivity() {
 
 }
 
-@OptIn(ExperimentalComposeUiApi::class, PdfUnstablePrintApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun Activity.MainScreen(
     fileName: String,
@@ -589,15 +588,14 @@ private fun Activity.ExtendedTooBarMenus(
     defaultMenus(PdfToolBarMenuItem.entries)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ZoomLimitDialog(state: PdfState, onDismiss: () -> Unit) {
     val pdfViewer = state.pdfViewer ?: return
     val rangeSliderState = remember {
         RangeSliderState(
-            activeRangeStart = pdfViewer.minPageScale,
-            activeRangeEnd = pdfViewer.maxPageScale,
-            valueRange = 0.1f..10f,
+            startValue = pdfViewer.minPageScale,
+            endValue = pdfViewer.maxPageScale,
+            trackRange = 0.1f..10f,
         )
     }
 
@@ -612,8 +610,8 @@ private fun ZoomLimitDialog(state: PdfState, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(
                 onClick = {
-                    pdfViewer.minPageScale = rangeSliderState.activeRangeStart
-                    pdfViewer.maxPageScale = rangeSliderState.activeRangeEnd
+                    pdfViewer.minPageScale = rangeSliderState.startValue
+                    pdfViewer.maxPageScale = rangeSliderState.endValue
                     pdfViewer.scalePageTo(pdfViewer.currentPageScale)
                     onDismiss()
                 }
@@ -642,8 +640,9 @@ private fun RangeSlider(rangeSliderState: RangeSliderState) {
     ) {
         RangeSlider(
             state = rangeSliderState,
-            startInteractionSource = startInteractionSource,
-            endInteractionSource = endInteractionSource,
+            onValueChange = {},
+            startThumbInteractionSource = startInteractionSource,
+            endThumbInteractionSource = endInteractionSource,
             startThumb = {
                 Label(
                     label = {
@@ -652,7 +651,7 @@ private fun RangeSlider(rangeSliderState: RangeSliderState) {
                                 .sizeIn(45.dp, 25.dp)
                                 .wrapContentWidth()
                         ) {
-                            Text("%.2f".format(rangeSliderState.activeRangeStart))
+                            Text("%.2f".format(rangeSliderState.startValue))
                         }
                     },
                     interactionSource = startInteractionSource
@@ -670,7 +669,7 @@ private fun RangeSlider(rangeSliderState: RangeSliderState) {
                                 .requiredSize(45.dp, 25.dp)
                                 .wrapContentWidth()
                         ) {
-                            Text("%.2f".format(rangeSliderState.activeRangeEnd))
+                            Text("%.2f".format(rangeSliderState.endValue))
                         }
                     },
                     interactionSource = endInteractionSource

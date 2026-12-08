@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,7 +40,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -268,11 +267,13 @@ fun PdfContainerBoxScope.PdfScrollBar(
 @Composable
 private fun PasswordDialog(pdfState: PdfState) {
     var title by remember { mutableStateOf("Enter Password") }
-    var password by remember { mutableStateOf("") }
+    val passwordState = rememberTextFieldState("")
 
     val select: () -> Unit = {
-        if (password.isEmpty()) password = ""
-        else pdfState.pdfViewer?.ui?.passwordDialog?.submitPassword(password)
+        val pass = passwordState.text.toString()
+        if (pass.isNotEmpty()) {
+            pdfState.pdfViewer?.ui?.passwordDialog?.submitPassword(pass)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -297,16 +298,13 @@ private fun PasswordDialog(pdfState: PdfState) {
             }
         },
         text = {
-            BasicTextField(
-                value = password,
-                onValueChange = { password = it },
+            BasicSecureTextField(
+                state = passwordState,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done
                 ),
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardActions = KeyboardActions(onDone = { select() }),
-                singleLine = true,
+                onKeyboardAction = { select() },
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onBackground
@@ -315,11 +313,11 @@ private fun PasswordDialog(pdfState: PdfState) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 6.dp),
-                decorationBox = { field ->
+                decorator = { field ->
                     Box(Modifier.fillMaxWidth()) {
                         field()
                         AnimatedVisibility(
-                            visible = password.isEmpty(),
+                            visible = passwordState.text.isEmpty(),
                             enter = slideIn { IntOffset(0, -it.height) } + fadeIn(),
                             exit = slideOut { IntOffset(0, -it.height) } + fadeOut(),
                         ) {

@@ -36,6 +36,7 @@ internal fun EditText.requestKeyboard() {
     requestFocus()
     val inputMethodManager =
         context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+    @Suppress("DEPRECATION")
     inputMethodManager.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
 }
 
