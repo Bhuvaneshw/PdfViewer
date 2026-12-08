@@ -938,7 +938,6 @@ function loadOutline() {
 
     iterateTreeElements(outline, outlineDiv.children, 'outlineItem');
 
-    console.log(outline)
     JWI.onOutlineLoaded(JSON.stringify(outline));
 }
 
@@ -948,7 +947,6 @@ function loadAttachments() {
 
     iterateTreeElements(attachments, attachmentsDiv.children, 'attachmentItem');
 
-    console.log(attachments)
     JWI.onAttachmentsLoaded(JSON.stringify(attachments));
 }
 
