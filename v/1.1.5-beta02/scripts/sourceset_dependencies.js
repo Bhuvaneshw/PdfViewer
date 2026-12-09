@@ -1,0 +1,1 @@
+sourceset_dependencies = '{":core/release":[],":ui/release":[],":compose/release":[],":compose-ui/release":[]}'
