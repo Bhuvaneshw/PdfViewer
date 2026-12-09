@@ -64,7 +64,9 @@ Replace <b>$module</b> with <b>compose</b>, <b>compose-ui</b>, <b>core</b> or <b
 Replace <b>$version</b> with latest version<br/>
 Latest version: [![](https://jitpack.io/v/bhuvaneshw/pdfviewer.svg)](https://jitpack.io/#bhuvaneshw/pdfviewer)
 
-> [!WARNING]
+<br/>
+
+> [!CAUTION]  
 > Please upgrade to version **1.1.5-beta02 or later**, as older versions have a critical security vulnerability.
 
 <br/>
