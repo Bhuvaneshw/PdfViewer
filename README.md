@@ -3,8 +3,6 @@
 
 A lightweight **Android PDF Viewer Library** powered by Mozilla's [PDF.js](https://github.com/mozilla/pdf.js), offering seamless PDF rendering and interactive features. Supports both **Jetpack Compose** and **XML**.
 
-[Join Discord Server](https://discord.gg/KphXNkPBYk)
-
 ---
 ## 📢 Any iOS dev interested in CMP? — [check this](https://github.com/Bhuvaneshw/PdfViewer/discussions/47).
 
@@ -66,6 +64,10 @@ Replace <b>$module</b> with <b>compose</b>, <b>compose-ui</b>, <b>core</b> or <b
 Replace <b>$version</b> with latest version<br/>
 Latest version: [![](https://jitpack.io/v/bhuvaneshw/pdfviewer.svg)](https://jitpack.io/#bhuvaneshw/pdfviewer)
 
+> [!WARNING]
+> Please upgrade to version **1.1.5-beta02 or later**, as older versions have a critical security vulnerability.
+
+<br/>
 <details>
 <summary>View Module Usage Options</summary>
 
@@ -93,7 +95,6 @@ Includes PdfViewerContainer, PdfToolBar, and PdfScrollBar for a complete viewing
 implementation("com.github.bhuvaneshw.pdfviewer:core:1.0.0")
 implementation("com.github.bhuvaneshw.pdfviewer:ui:1.0.0")
 ```
-</details>
 </details>
 <br/>
 
